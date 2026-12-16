@@ -6,6 +6,7 @@ use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class QuestionsControllerTest extends TestCase
@@ -147,11 +148,33 @@ class QuestionsControllerTest extends TestCase
         $this->assertDatabaseMissing('questions', ['id' => $question->id]);
     }
 
-    public function test_slug_auto_set_on_title()
+    public function test_duplicate_title_stores_twice()
     {
         $user = $this->makeUser();
-        $question = $this->makeQuestion($user, ['title' => 'Hello World Slug Test']);
-        $this->assertSame('hello-world-slug-test', $question->slug);
+
+        foreach (['First body text', 'Second body text'] as $body) {
+            $this->actingAs($user)->post('/questions', [
+                'title' => 'Same title twice',
+                'body' => $body,
+            ])->assertRedirect('/questions')->assertSessionHasNoErrors();
+        }
+
+        $this->assertDatabaseCount('questions', 2);
+    }
+
+    public function test_two_users_can_use_same_title()
+    {
+        $alice = $this->makeUser();
+        $bob = $this->makeUser('bob@example.test');
+
+        foreach ([$alice, $bob] as $user) {
+            $this->actingAs($user)->post('/questions', [
+                'title' => 'Shared title',
+                'body' => 'Some body text',
+            ])->assertRedirect('/questions')->assertSessionHasNoErrors();
+        }
+
+        $this->assertDatabaseCount('questions', 2);
     }
 
     public function test_other_user_cannot_view_edit_form()
@@ -330,6 +353,15 @@ class QuestionsControllerTest extends TestCase
             'title' => 'Spoof owner title',
             'user_id' => $alice->id,
         ]);
+    }
+
+    public function test_slug_migration_rolls_back_and_reapplies()
+    {
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+        $this->assertTrue(Schema::hasColumn('questions', 'slug'));
+
+        $this->artisan('migrate')->assertSuccessful();
+        $this->assertFalse(Schema::hasColumn('questions', 'slug'));
     }
 
     public function test_api_user_route_is_gone()
