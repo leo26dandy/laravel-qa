@@ -153,4 +153,10 @@ class QuestionsControllerTest extends TestCase
         $question = $this->makeQuestion($user, ['title' => 'Hello World Slug Test']);
         $this->assertSame('hello-world-slug-test', $question->slug);
     }
+
+    public function test_api_user_route_is_gone()
+    {
+        $this->get('/api/user')->assertStatus(404);
+        $this->assertArrayNotHasKey('api', config('auth.guards'));
+    }
 }
