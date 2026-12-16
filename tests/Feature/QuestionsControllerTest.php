@@ -12,11 +12,11 @@ class QuestionsControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function makeUser(): User
+    private function makeUser(string $email = 'alice@example.test'): User
     {
         return User::create([
             'name' => 'Alice',
-            'email' => 'alice@example.test',
+            'email' => $email,
             'password' => Hash::make('secret'),
         ]);
     }
@@ -152,6 +152,114 @@ class QuestionsControllerTest extends TestCase
         $user = $this->makeUser();
         $question = $this->makeQuestion($user, ['title' => 'Hello World Slug Test']);
         $this->assertSame('hello-world-slug-test', $question->slug);
+    }
+
+    public function test_other_user_cannot_view_edit_form()
+    {
+        $owner = $this->makeUser();
+        $other = $this->makeUser('bob@example.test');
+        $question = $this->makeQuestion($owner);
+
+        $this->actingAs($other)->get('/questions/' . $question->id . '/edit')->assertStatus(403);
+    }
+
+    public function test_other_user_cannot_update_question()
+    {
+        $owner = $this->makeUser();
+        $other = $this->makeUser('bob@example.test');
+        $question = $this->makeQuestion($owner);
+
+        $this->actingAs($other)->put('/questions/' . $question->id, [
+            'title' => 'Hijacked title here',
+            'body' => 'Hijacked body content',
+        ])->assertStatus(403);
+
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'title' => 'How do I upgrade Laravel',
+            'body' => 'Step by step, one major at a time.',
+        ]);
+    }
+
+    public function test_other_user_cannot_destroy_question()
+    {
+        $owner = $this->makeUser();
+        $other = $this->makeUser('bob@example.test');
+        $question = $this->makeQuestion($owner);
+
+        $this->actingAs($other)->delete('/questions/' . $question->id)->assertStatus(403);
+
+        $this->assertDatabaseHas('questions', ['id' => $question->id]);
+    }
+
+    public function test_guest_redirected_from_update()
+    {
+        $owner = $this->makeUser();
+        $question = $this->makeQuestion($owner);
+
+        $this->put('/questions/' . $question->id, [
+            'title' => 'Guest title here',
+            'body' => 'Guest body content',
+        ])->assertRedirect('/login');
+
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'title' => 'How do I upgrade Laravel',
+        ]);
+    }
+
+    public function test_guest_redirected_from_destroy()
+    {
+        $owner = $this->makeUser();
+        $question = $this->makeQuestion($owner);
+
+        $this->delete('/questions/' . $question->id)->assertRedirect('/login');
+
+        $this->assertDatabaseHas('questions', ['id' => $question->id]);
+    }
+
+    public function test_guest_does_not_see_edit_or_delete_on_index()
+    {
+        $this->makeQuestion($this->makeUser());
+
+        $this->get('/questions')
+            ->assertStatus(200)
+            ->assertSee('How do I upgrade Laravel')
+            ->assertDontSee('>Edit<', false)
+            ->assertDontSee('>Delete<', false);
+    }
+
+    public function test_owner_sees_edit_on_index()
+    {
+        $owner = $this->makeUser();
+        $this->makeQuestion($owner);
+
+        $this->actingAs($owner)->get('/questions')
+            ->assertStatus(200)
+            ->assertSee('>Edit<', false)
+            ->assertSee('>Delete<', false);
+    }
+
+    public function test_other_user_does_not_see_edit_or_delete_on_index()
+    {
+        $this->makeQuestion($this->makeUser());
+        $other = $this->makeUser('bob@example.test');
+
+        $this->actingAs($other)->get('/questions')
+            ->assertStatus(200)
+            ->assertSee('How do I upgrade Laravel')
+            ->assertDontSee('>Edit<', false)
+            ->assertDontSee('>Delete<', false);
+    }
+
+    public function test_other_user_gets_403_before_validation_on_update()
+    {
+        $question = $this->makeQuestion($this->makeUser());
+        $other = $this->makeUser('bob@example.test');
+
+        $this->actingAs($other)
+            ->put('/questions/' . $question->id, ['title' => '', 'body' => ''])
+            ->assertStatus(403);
     }
 
     public function test_api_user_route_is_gone()
