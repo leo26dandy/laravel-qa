@@ -13,7 +13,9 @@ class AskQuestionRequest extends FormRequest
      */
     public function authorize()
     {
-        return true;
+        $question = $this->route('question');
+
+        return $question === null || $this->user()->can('update', $question);
     }
 
     /**
