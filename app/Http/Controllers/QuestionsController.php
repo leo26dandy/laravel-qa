@@ -44,7 +44,7 @@ class QuestionsController extends Controller
     public function store(AskQuestionRequest $request)
     {
         //
-        $request->user()->questions()->create($request->all());
+        $request->user()->questions()->create($request->validated());
 
         return redirect()->route('questions.index')->with('success', "Your question has been submitted");
     }
@@ -84,7 +84,7 @@ class QuestionsController extends Controller
     {
         $this->authorize('update', $question);
         //
-        $question->update($request->only('title', 'body'));
+        $question->update($request->validated());
         return redirect('/questions')->with('success', "Your question has been updated!");
     }
 

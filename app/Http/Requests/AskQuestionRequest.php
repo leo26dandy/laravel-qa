@@ -26,8 +26,8 @@ class AskQuestionRequest extends FormRequest
     public function rules()
     {
         return [
-            'title' => 'required|max:255',
-            'body' => 'required'
+            'title' => 'required|string|max:255',
+            'body' => 'required|string|max:10000'
         ];
     }
 }

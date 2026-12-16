@@ -262,6 +262,76 @@ class QuestionsControllerTest extends TestCase
             ->assertStatus(403);
     }
 
+    public function test_store_rejects_body_over_10000_chars()
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)->from('/questions/create')->post('/questions', [
+            'title' => 'Long body title',
+            'body' => str_repeat('a', 10001),
+        ])->assertSessionHasErrors('body');
+
+        $this->assertDatabaseCount('questions', 0);
+    }
+
+    public function test_store_accepts_body_of_10000_chars()
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)->post('/questions', [
+            'title' => 'Max body title',
+            'body' => str_repeat('a', 10000),
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('questions', 1);
+    }
+
+    public function test_store_rejects_non_string_title()
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)->from('/questions/create')->post('/questions', [
+            'title' => ['x'],
+            'body' => 'body text',
+        ])->assertSessionHasErrors('title');
+
+        $this->assertDatabaseCount('questions', 0);
+    }
+
+    public function test_update_rejects_body_over_10000_chars()
+    {
+        $user = $this->makeUser();
+        $question = $this->makeQuestion($user);
+
+        $this->actingAs($user)->from('/questions/' . $question->id . '/edit')
+            ->put('/questions/' . $question->id, [
+                'title' => 'Updated title here',
+                'body' => str_repeat('a', 10001),
+            ])->assertSessionHasErrors('body');
+
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'body' => 'Step by step, one major at a time.',
+        ]);
+    }
+
+    public function test_store_ignores_user_id_from_request()
+    {
+        $alice = $this->makeUser();
+        $bob = $this->makeUser('bob@example.test');
+
+        $this->actingAs($alice)->post('/questions', [
+            'title' => 'Spoof owner title',
+            'body' => 'body text',
+            'user_id' => $bob->id,
+        ]);
+
+        $this->assertDatabaseHas('questions', [
+            'title' => 'Spoof owner title',
+            'user_id' => $alice->id,
+        ]);
+    }
+
     public function test_api_user_route_is_gone()
     {
         $this->get('/api/user')->assertStatus(404);
