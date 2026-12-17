@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RateLimitTest extends TestCase
@@ -59,6 +60,42 @@ class RateLimitTest extends TestCase
                 $response->assertStatus(429);
             }
         }
+    }
+
+    public function test_password_reset_email_is_rate_limited(): void
+    {
+        Notification::fake();
+
+        for ($i = 1; $i <= 6; $i++) {
+            $this->makeUser("reset$i@example.test");
+        }
+
+        for ($i = 1; $i <= 5; $i++) {
+            $this->post('/password/email', ['email' => "reset$i@example.test"])
+                ->assertStatus(302);
+        }
+
+        $this->post('/password/email', ['email' => 'reset6@example.test'])
+            ->assertStatus(429);
+    }
+
+    public function test_reset_email_limit_does_not_share_register_counter(): void
+    {
+        Notification::fake();
+        $this->makeUser('reset@example.test');
+
+        for ($i = 1; $i <= 5; $i++) {
+            $this->post('/register', [
+                'name' => "Name $i",
+                'email' => "new$i@example.test",
+                'password' => 'password12345',
+                'password_confirmation' => 'password12345',
+            ])->assertRedirect(RouteServiceProvider::HOME);
+            $this->post('/logout');
+        }
+
+        $this->post('/password/email', ['email' => 'reset@example.test'])
+            ->assertStatus(302);
     }
 
     public function test_rate_limit_is_per_user(): void
