@@ -100,6 +100,6 @@ class QuestionsController extends Controller
         $this->authorize('delete', $question);
         //
         $question->delete();
-        return redirect('/questions')->with('success', "Your questions has been deleted!");
+        return redirect('/questions')->with('success', "Your question has been deleted!");
     }
 }

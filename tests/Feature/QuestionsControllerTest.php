@@ -355,6 +355,43 @@ class QuestionsControllerTest extends TestCase
         ]);
     }
 
+    public function test_update_shows_updated_flash()
+    {
+        $user = $this->makeUser();
+        $question = $this->makeQuestion($user);
+
+        $this->actingAs($user)->followingRedirects()
+            ->put('/questions/' . $question->id, [
+                'title' => 'Updated title here',
+                'body' => 'Updated body content',
+            ])
+            ->assertSee('Your question has been updated')
+            ->assertDontSee('successfully submitted');
+    }
+
+    public function test_destroy_shows_deleted_flash()
+    {
+        $user = $this->makeUser();
+        $question = $this->makeQuestion($user);
+
+        $this->actingAs($user)->followingRedirects()
+            ->delete('/questions/' . $question->id)
+            ->assertSee('Your question has been deleted')
+            ->assertDontSee('successfully submitted');
+    }
+
+    public function test_store_shows_submitted_flash()
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)->followingRedirects()
+            ->post('/questions', [
+                'title' => 'Flash store title',
+                'body' => 'Flash store body',
+            ])
+            ->assertSee('Your question has been submitted');
+    }
+
     public function test_slug_migration_rolls_back_and_reapplies()
     {
         $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
