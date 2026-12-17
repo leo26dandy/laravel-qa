@@ -110,4 +110,19 @@ class RateLimitTest extends TestCase
 
         $this->store($b, 1)->assertRedirect();
     }
+
+    public function test_login_locks_out_after_5_failed_attempts(): void
+    {
+        $this->makeUser('login@example.test');
+
+        for ($i = 1; $i <= 5; $i++) {
+            $this->post('/login', ['email' => 'login@example.test', 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('email');
+        }
+
+        // A locked-out form post redirects back with an error (429 is for JSON only).
+        $this->post('/login', ['email' => 'login@example.test', 'password' => 'secret'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
 }
