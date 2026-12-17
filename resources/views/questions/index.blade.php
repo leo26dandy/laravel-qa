@@ -49,7 +49,7 @@
                                     </div>
                                 </div>
                                 <p class="lead">
-                                    Asked <a href="{{ $question->user->url }}">{{ $question->user->name }}</a>
+                                    Asked {{ $question->user->name }}
                                     at <small class="text-muted">{{ $question->created_date }}</small>
                                 </p>
                                 <p class="my-0">
