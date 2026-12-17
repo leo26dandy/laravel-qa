@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -45,12 +46,14 @@ class RateLimitTest extends TestCase
             $response = $this->post('/register', [
                 'name' => "Name $i",
                 'email' => "new$i@example.test",
-                'password' => 'password123',
-                'password_confirmation' => 'password123',
+                'password' => 'password12345',
+                'password_confirmation' => 'password12345',
             ]);
 
             if ($i <= 5) {
-                $this->assertNotSame(429, $response->getStatusCode(), "request $i was limited");
+                $response->assertRedirect(RouteServiceProvider::HOME);
+                $this->assertAuthenticated();
+                $this->assertDatabaseHas('users', ['email' => "new$i@example.test"]);
                 $this->post('/logout'); // registration logs in; guest middleware would block the next one
             } else {
                 $response->assertStatus(429);
