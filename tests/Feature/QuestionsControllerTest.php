@@ -6,17 +6,18 @@ use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class QuestionsControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function makeUser(): User
+    private function makeUser(string $email = 'alice@example.test'): User
     {
         return User::create([
             'name' => 'Alice',
-            'email' => 'alice@example.test',
+            'email' => $email,
             'password' => Hash::make('secret'),
         ]);
     }
@@ -147,10 +148,262 @@ class QuestionsControllerTest extends TestCase
         $this->assertDatabaseMissing('questions', ['id' => $question->id]);
     }
 
-    public function test_slug_auto_set_on_title()
+    public function test_duplicate_title_stores_twice()
     {
         $user = $this->makeUser();
-        $question = $this->makeQuestion($user, ['title' => 'Hello World Slug Test']);
-        $this->assertSame('hello-world-slug-test', $question->slug);
+
+        foreach (['First body text', 'Second body text'] as $body) {
+            $this->actingAs($user)->post('/questions', [
+                'title' => 'Same title twice',
+                'body' => $body,
+            ])->assertRedirect('/questions')->assertSessionHasNoErrors();
+        }
+
+        $this->assertDatabaseCount('questions', 2);
+    }
+
+    public function test_two_users_can_use_same_title()
+    {
+        $alice = $this->makeUser();
+        $bob = $this->makeUser('bob@example.test');
+
+        foreach ([$alice, $bob] as $user) {
+            $this->actingAs($user)->post('/questions', [
+                'title' => 'Shared title',
+                'body' => 'Some body text',
+            ])->assertRedirect('/questions')->assertSessionHasNoErrors();
+        }
+
+        $this->assertDatabaseCount('questions', 2);
+    }
+
+    public function test_other_user_cannot_view_edit_form()
+    {
+        $owner = $this->makeUser();
+        $other = $this->makeUser('bob@example.test');
+        $question = $this->makeQuestion($owner);
+
+        $this->actingAs($other)->get('/questions/' . $question->id . '/edit')->assertStatus(403);
+    }
+
+    public function test_other_user_cannot_update_question()
+    {
+        $owner = $this->makeUser();
+        $other = $this->makeUser('bob@example.test');
+        $question = $this->makeQuestion($owner);
+
+        $this->actingAs($other)->put('/questions/' . $question->id, [
+            'title' => 'Hijacked title here',
+            'body' => 'Hijacked body content',
+        ])->assertStatus(403);
+
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'title' => 'How do I upgrade Laravel',
+            'body' => 'Step by step, one major at a time.',
+        ]);
+    }
+
+    public function test_other_user_cannot_destroy_question()
+    {
+        $owner = $this->makeUser();
+        $other = $this->makeUser('bob@example.test');
+        $question = $this->makeQuestion($owner);
+
+        $this->actingAs($other)->delete('/questions/' . $question->id)->assertStatus(403);
+
+        $this->assertDatabaseHas('questions', ['id' => $question->id]);
+    }
+
+    public function test_guest_redirected_from_update()
+    {
+        $owner = $this->makeUser();
+        $question = $this->makeQuestion($owner);
+
+        $this->put('/questions/' . $question->id, [
+            'title' => 'Guest title here',
+            'body' => 'Guest body content',
+        ])->assertRedirect('/login');
+
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'title' => 'How do I upgrade Laravel',
+        ]);
+    }
+
+    public function test_guest_redirected_from_destroy()
+    {
+        $owner = $this->makeUser();
+        $question = $this->makeQuestion($owner);
+
+        $this->delete('/questions/' . $question->id)->assertRedirect('/login');
+
+        $this->assertDatabaseHas('questions', ['id' => $question->id]);
+    }
+
+    public function test_guest_does_not_see_edit_or_delete_on_index()
+    {
+        $this->makeQuestion($this->makeUser());
+
+        $this->get('/questions')
+            ->assertStatus(200)
+            ->assertSee('How do I upgrade Laravel')
+            ->assertDontSee('>Edit<', false)
+            ->assertDontSee('>Delete<', false);
+    }
+
+    public function test_owner_sees_edit_on_index()
+    {
+        $owner = $this->makeUser();
+        $this->makeQuestion($owner);
+
+        $this->actingAs($owner)->get('/questions')
+            ->assertStatus(200)
+            ->assertSee('>Edit<', false)
+            ->assertSee('>Delete<', false);
+    }
+
+    public function test_other_user_does_not_see_edit_or_delete_on_index()
+    {
+        $this->makeQuestion($this->makeUser());
+        $other = $this->makeUser('bob@example.test');
+
+        $this->actingAs($other)->get('/questions')
+            ->assertStatus(200)
+            ->assertSee('How do I upgrade Laravel')
+            ->assertDontSee('>Edit<', false)
+            ->assertDontSee('>Delete<', false);
+    }
+
+    public function test_other_user_gets_403_before_validation_on_update()
+    {
+        $question = $this->makeQuestion($this->makeUser());
+        $other = $this->makeUser('bob@example.test');
+
+        $this->actingAs($other)
+            ->put('/questions/' . $question->id, ['title' => '', 'body' => ''])
+            ->assertStatus(403);
+    }
+
+    public function test_store_rejects_body_over_10000_chars()
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)->from('/questions/create')->post('/questions', [
+            'title' => 'Long body title',
+            'body' => str_repeat('a', 10001),
+        ])->assertSessionHasErrors('body');
+
+        $this->assertDatabaseCount('questions', 0);
+    }
+
+    public function test_store_accepts_body_of_10000_chars()
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)->post('/questions', [
+            'title' => 'Max body title',
+            'body' => str_repeat('a', 10000),
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('questions', 1);
+    }
+
+    public function test_store_rejects_non_string_title()
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)->from('/questions/create')->post('/questions', [
+            'title' => ['x'],
+            'body' => 'body text',
+        ])->assertSessionHasErrors('title');
+
+        $this->assertDatabaseCount('questions', 0);
+    }
+
+    public function test_update_rejects_body_over_10000_chars()
+    {
+        $user = $this->makeUser();
+        $question = $this->makeQuestion($user);
+
+        $this->actingAs($user)->from('/questions/' . $question->id . '/edit')
+            ->put('/questions/' . $question->id, [
+                'title' => 'Updated title here',
+                'body' => str_repeat('a', 10001),
+            ])->assertSessionHasErrors('body');
+
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'body' => 'Step by step, one major at a time.',
+        ]);
+    }
+
+    public function test_store_ignores_user_id_from_request()
+    {
+        $alice = $this->makeUser();
+        $bob = $this->makeUser('bob@example.test');
+
+        $this->actingAs($alice)->post('/questions', [
+            'title' => 'Spoof owner title',
+            'body' => 'body text',
+            'user_id' => $bob->id,
+        ]);
+
+        $this->assertDatabaseHas('questions', [
+            'title' => 'Spoof owner title',
+            'user_id' => $alice->id,
+        ]);
+    }
+
+    public function test_update_shows_updated_flash()
+    {
+        $user = $this->makeUser();
+        $question = $this->makeQuestion($user);
+
+        $this->actingAs($user)->followingRedirects()
+            ->put('/questions/' . $question->id, [
+                'title' => 'Updated title here',
+                'body' => 'Updated body content',
+            ])
+            ->assertSee('Your question has been updated')
+            ->assertDontSee('successfully submitted');
+    }
+
+    public function test_destroy_shows_deleted_flash()
+    {
+        $user = $this->makeUser();
+        $question = $this->makeQuestion($user);
+
+        $this->actingAs($user)->followingRedirects()
+            ->delete('/questions/' . $question->id)
+            ->assertSee('Your question has been deleted')
+            ->assertDontSee('successfully submitted');
+    }
+
+    public function test_store_shows_submitted_flash()
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)->followingRedirects()
+            ->post('/questions', [
+                'title' => 'Flash store title',
+                'body' => 'Flash store body',
+            ])
+            ->assertSee('Your question has been submitted');
+    }
+
+    public function test_slug_migration_rolls_back_and_reapplies()
+    {
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+        $this->assertTrue(Schema::hasColumn('questions', 'slug'));
+
+        $this->artisan('migrate')->assertSuccessful();
+        $this->assertFalse(Schema::hasColumn('questions', 'slug'));
+    }
+
+    public function test_api_user_route_is_gone()
+    {
+        $this->get('/api/user')->assertStatus(404);
+        $this->assertArrayNotHasKey('api', config('auth.guards'));
     }
 }
