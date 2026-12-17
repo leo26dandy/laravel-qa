@@ -19,4 +19,10 @@ class ForgotPasswordController extends Controller
     */
 
     use SendsPasswordResetEmails;
+
+    public function __construct()
+    {
+        // The prefix keeps this per-IP counter apart from the register limit.
+        $this->middleware('throttle:5,1,password-email')->only('sendResetLinkEmail');
+    }
 }
