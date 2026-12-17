@@ -11,6 +11,7 @@ class QuestionsController extends Controller
     public function __construct()
     {
         $this->middleware('auth')->except(['index', 'show']);
+        $this->middleware('throttle:10,1')->only(['store', 'update', 'destroy']);
     }
 
     /**
