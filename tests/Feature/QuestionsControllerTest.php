@@ -309,6 +309,21 @@ class QuestionsControllerTest extends TestCase
         $this->assertDatabaseCount('questions', 1);
     }
 
+    public function test_store_accepts_body_of_10000_four_byte_chars()
+    {
+        $user = $this->makeUser();
+        $body = str_repeat('😀', 10000);
+
+        $this->actingAs($user)->post('/questions', [
+            'title' => 'Emoji body title',
+            'body' => $body,
+        ])->assertSessionHasNoErrors();
+
+        $stored = Question::firstOrFail()->body;
+        $this->assertSame(10000, mb_strlen($stored));
+        $this->assertSame($body, $stored);
+    }
+
     public function test_store_rejects_non_string_title()
     {
         $user = $this->makeUser();
