@@ -11,6 +11,7 @@ class QuestionsController extends Controller
     public function __construct()
     {
         $this->middleware('auth')->except(['index', 'show']);
+        $this->middleware('throttle:10,1')->only(['store', 'update', 'destroy']);
     }
 
     /**
@@ -44,7 +45,7 @@ class QuestionsController extends Controller
     public function store(AskQuestionRequest $request)
     {
         //
-        $request->user()->questions()->create($request->all());
+        $request->user()->questions()->create($request->validated());
 
         return redirect()->route('questions.index')->with('success', "Your question has been submitted");
     }
@@ -68,6 +69,7 @@ class QuestionsController extends Controller
      */
     public function edit(Question $question)
     {
+        $this->authorize('update', $question);
         //
         return view("questions.edit", compact('question'));
     }
@@ -81,8 +83,9 @@ class QuestionsController extends Controller
      */
     public function update(AskQuestionRequest $request, Question $question)
     {
+        $this->authorize('update', $question);
         //
-        $question->update($request->only('title', 'body'));
+        $question->update($request->validated());
         return redirect('/questions')->with('success', "Your question has been updated!");
     }
 
@@ -94,8 +97,9 @@ class QuestionsController extends Controller
      */
     public function destroy(Question $question)
     {
+        $this->authorize('delete', $question);
         //
         $question->delete();
-        return redirect('/questions')->with('success', "Your questions has been deleted!");
+        return redirect('/questions')->with('success', "Your question has been deleted!");
     }
 }
