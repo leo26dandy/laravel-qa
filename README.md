@@ -1,9 +1,9 @@
 # laravel-qa
 
-A small Q&A ("Stack Overflow clone") application built with Laravel. Started as a 2020 tutorial project on Laravel 6 and upgraded in place through every major version to Laravel 11.
+A small Q&A ("Stack Overflow clone") application built with Laravel. Started as a 2020 tutorial project on Laravel 6 and upgraded in place through every major version to Laravel 12.
 
-- **Framework:** Laravel 11
-- **PHP:** 8.2+
+- **Framework:** Laravel 12
+- **PHP:** 8.3+
 - **Database:** MySQL / MariaDB (SQLite for tests)
 - **Frontend:** Bootstrap 4 (frontend rewrite pending — see [Roadmap](#roadmap))
 - **Tests:** PHPUnit 11
@@ -18,7 +18,7 @@ A small Q&A ("Stack Overflow clone") application built with Laravel. Started as 
 
 ## Requirements
 
-- PHP 8.2 or newer
+- PHP 8.3 or newer
 - Composer 2
 - MySQL 5.7+ or MariaDB 10.3+ (or SQLite for tests only)
 - Node.js + npm (only needed if rebuilding frontend assets — pre-built assets ship in `public/`; the current Laravel Mix 4 build does not run on Node 22 and is replaced in the planned Vite step)
