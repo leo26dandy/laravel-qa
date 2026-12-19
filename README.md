@@ -21,7 +21,7 @@ A small Q&A ("Stack Overflow clone") application built with Laravel. Started as 
 - PHP 8.2 or newer
 - Composer 2
 - MySQL 5.7+ or MariaDB 10.3+ (or SQLite for tests only)
-- Node.js + npm (only needed if rebuilding frontend assets — pre-built assets ship in `public/`)
+- Node.js + npm (only needed if rebuilding frontend assets — pre-built assets ship in `public/`; the current Laravel Mix 4 build does not run on Node 22 and is replaced in the planned Vite step)
 
 ## Installation
 
