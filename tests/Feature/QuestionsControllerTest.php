@@ -409,7 +409,9 @@ class QuestionsControllerTest extends TestCase
 
     public function test_slug_migration_rolls_back_and_reapplies()
     {
-        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+        $this->artisan('migrate:rollback', [
+            '--path' => 'database/migrations/2026_12_17_000000_drop_slug_from_questions_table.php',
+        ])->assertSuccessful();
         $this->assertTrue(Schema::hasColumn('questions', 'slug'));
 
         $this->artisan('migrate')->assertSuccessful();

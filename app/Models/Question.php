@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Question extends Model
 {
+    use HasFactory;
+
     protected $fillable = ['title', 'body'];
 
     protected $casts = ['user_id' => 'integer'];
@@ -23,16 +26,5 @@ class Question extends Model
     public function getCreatedDateAttribute()
     {
         return $this->created_at->diffForHumans();
-    }
-
-    public function getStatusAttribute()
-    {
-        if ($this->answers > 0) {
-            if ($this->best_answer_id) {
-                return "answered-accepted";
-            }
-            return "answered";
-        }
-        return "unanswered";
     }
 }

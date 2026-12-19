@@ -26,13 +26,6 @@
                         {!! nl2br(e($question->body)) !!}
                     </div>
 
-                    <hr>
-
-                    <div class="d-flex text-muted">
-                        <span class="mr-3">{{ $question->votes }} {{ Str::plural('vote', $question->votes) }}</span>
-                        <span class="mr-3">{{ $question->answers }} {{ Str::plural('answer', $question->answers) }}</span>
-                        <span>{{ $question->views }} {{ Str::plural('view', $question->views) }}</span>
-                    </div>
                 </div>
             </div>
         </div>
