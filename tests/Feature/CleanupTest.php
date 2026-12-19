@@ -23,8 +23,8 @@ class CleanupTest extends TestCase
 
         $this->get('/questions')
             ->assertOk()
-            ->assertSee('Alice Author')
-            ->assertDontSee('<a href="#">Alice Author</a>', false);
+            ->assertSee('Asked Alice Author')
+            ->assertDontSee('Alice Author</a>', false);
     }
 
     public function test_root_redirects_to_question_list(): void
