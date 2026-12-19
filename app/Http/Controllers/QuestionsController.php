@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AskQuestionRequest;
 use App\Models\Question;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class QuestionsController extends Controller
 {
@@ -14,92 +15,52 @@ class QuestionsController extends Controller
         $this->middleware('throttle:10,1')->only(['store', 'update', 'destroy']);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(): View
     {
         $questions = Question::with('user')->latest()->simplePaginate(5);
+
         return view('questions.index', compact('questions'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function create(): View
     {
-        $question = new Question();
+        $question = new Question;
+
         return view('questions.create', compact('question'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(AskQuestionRequest $request)
+    public function store(AskQuestionRequest $request): RedirectResponse
     {
-        //
         $request->user()->questions()->create($request->validated());
 
-        return redirect()->route('questions.index')->with('success', "Your question has been submitted");
+        return redirect()->route('questions.index')->with('success', 'Your question has been submitted');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Question  $question
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Question $question)
+    public function show(Question $question): View
     {
         return view('questions.show', compact('question'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Question  $question
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Question $question)
+    public function edit(Question $question): View
     {
         $this->authorize('update', $question);
-        //
-        return view("questions.edit", compact('question'));
+
+        return view('questions.edit', compact('question'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Question  $question
-     * @return \Illuminate\Http\Response
-     */
-    public function update(AskQuestionRequest $request, Question $question)
+    public function update(AskQuestionRequest $request, Question $question): RedirectResponse
     {
         $this->authorize('update', $question);
-        //
         $question->update($request->validated());
-        return redirect('/questions')->with('success', "Your question has been updated!");
+
+        return redirect('/questions')->with('success', 'Your question has been updated!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Question  $question
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Question $question)
+    public function destroy(Question $question): RedirectResponse
     {
         $this->authorize('delete', $question);
-        //
         $question->delete();
-        return redirect('/questions')->with('success', "Your question has been deleted!");
+
+        return redirect('/questions')->with('success', 'Your question has been deleted!');
     }
 }
