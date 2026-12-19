@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class CleanupTest extends TestCase
@@ -72,5 +73,68 @@ class CleanupTest extends TestCase
         $uris = array_map(fn ($r) => $r->uri(), app('router')->getRoutes()->getRoutes());
 
         $this->assertNotContains('broadcasting/auth', $uris);
+    }
+
+    public function test_questions_table_has_no_counter_columns(): void
+    {
+        foreach (['answers', 'votes', 'views', 'best_answer_id'] as $column) {
+            $this->assertFalse(Schema::hasColumn('questions', $column), "$column still exists");
+        }
+    }
+
+    public function test_index_and_show_have_no_counters_or_status(): void
+    {
+        $user = User::create([
+            'name' => 'Counter Author',
+            'email' => 'counter@example.test',
+            'password' => Hash::make('secret'),
+        ]);
+        $question = $user->questions()->create(['title' => 'Counter title', 'body' => 'Counter body']);
+
+        foreach (['/questions', '/questions/'.$question->id] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('Counter title')
+                ->assertDontSee('counters', false)
+                ->assertDontSee('class="status', false)
+                ->assertDontSee('class="vote"', false)
+                ->assertDontSee('class="view"', false)
+                ->assertDontSee('0 votes', false)
+                ->assertDontSee('0 answers', false)
+                ->assertDontSee('0 views', false)
+                ->assertDontSee('</strong>votes', false)
+                ->assertDontSee('</strong>answers', false);
+        }
+    }
+
+    public function test_counter_migration_rolls_back_and_reapplies(): void
+    {
+        $this->artisan('migrate:rollback', [
+            '--path' => 'database/migrations/2026_12_19_000000_drop_counter_columns_from_questions_table.php',
+        ])->assertSuccessful();
+        foreach (['answers', 'votes', 'views', 'best_answer_id'] as $column) {
+            $this->assertTrue(Schema::hasColumn('questions', $column), "$column missing after rollback");
+        }
+
+        $this->artisan('migrate')->assertSuccessful();
+        foreach (['answers', 'votes', 'views', 'best_answer_id'] as $column) {
+            $this->assertFalse(Schema::hasColumn('questions', $column), "$column back after migrate");
+        }
+    }
+
+    public function test_existing_questions_survive_the_counter_column_drop(): void
+    {
+        $path = 'database/migrations/2026_12_19_000000_drop_counter_columns_from_questions_table.php';
+        $this->artisan('migrate:rollback', ['--path' => $path])->assertSuccessful();
+
+        $user = User::create(['name' => 'Keeper', 'email' => 'keeper@example.test', 'password' => Hash::make('secret')]);
+        $question = $user->questions()->create(['title' => 'Kept title', 'body' => 'Kept body']);
+
+        $this->artisan('migrate', ['--path' => $path])->assertSuccessful();
+
+        $this->assertDatabaseHas('questions', ['id' => $question->id, 'title' => 'Kept title', 'body' => 'Kept body', 'user_id' => $user->id]);
+
+        $user->delete();
+        $this->assertDatabaseMissing('questions', ['id' => $question->id]);
     }
 }
