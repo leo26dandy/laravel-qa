@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -52,7 +51,7 @@ class RateLimitTest extends TestCase
             ]);
 
             if ($i <= 5) {
-                $response->assertRedirect(RouteServiceProvider::HOME);
+                $response->assertRedirect('/questions');
                 $this->assertAuthenticated();
                 $this->assertDatabaseHas('users', ['email' => "new$i@example.test"]);
                 $this->post('/logout'); // registration logs in; guest middleware would block the next one
@@ -90,7 +89,7 @@ class RateLimitTest extends TestCase
                 'email' => "new$i@example.test",
                 'password' => 'password12345',
                 'password_confirmation' => 'password12345',
-            ])->assertRedirect(RouteServiceProvider::HOME);
+            ])->assertRedirect('/questions');
             $this->post('/logout');
         }
 
