@@ -12,8 +12,9 @@ A small Q&A ("Stack Overflow clone") application built with Laravel. Started as 
 
 - Register / login
 - List, view, create, edit, delete questions
-- Slug auto-generated from title
-- Author-scoped question ownership
+- Only the author can edit or delete a question
+- Rate limits on question writes, registration, password-reset email and login
+- Passwords of at least 12 characters (checked against known breaches in production)
 
 ## Requirements
 
@@ -60,11 +61,19 @@ Visit http://localhost:8000.
 
 ## Running tests
 
-Tests use SQLite in-memory — no database setup required:
+Tests use SQLite in-memory by default — no database setup required:
 
 ```bash
 vendor/bin/phpunit --testdox
 ```
+
+The same suite also runs against MariaDB/MySQL, using a separate database whose name must end in `_test` (the test bootstrap refuses any other database):
+
+```bash
+DB_PASSWORD=... vendor/bin/phpunit -c phpunit.mariadb.xml
+```
+
+CI runs both.
 
 ## Routes
 
@@ -74,16 +83,17 @@ vendor/bin/phpunit --testdox
 | GET    | `/questions/{question}`         | Show one question   | No   |
 | GET    | `/questions/create`             | New question form   | Yes  |
 | POST   | `/questions`                    | Create question     | Yes  |
-| GET    | `/questions/{question}/edit`    | Edit question form  | Yes  |
-| PUT    | `/questions/{question}`         | Update question     | Yes  |
-| DELETE | `/questions/{question}`         | Delete question     | Yes  |
+| GET    | `/questions/{question}/edit`    | Edit question form  | Owner |
+| PUT    | `/questions/{question}`         | Update question     | Owner |
+| DELETE | `/questions/{question}`         | Delete question     | Owner |
+
+`/` redirects to `/questions`.
 
 ## Roadmap
 
 - Replace `Auth::routes()` / `laravel/ui` with Laravel Breeze (Blade + Tailwind)
 - Replace Laravel Mix (webpack) with Vite; drop Bootstrap 4 in favor of Tailwind
 - Add Answer, Vote, and Tag models to bring the app closer to a real Stack-Overflow-style forum
-- Enforce ownership on edit / update / destroy (currently any authenticated user can touch any question)
 
 ## Contributing
 
