@@ -62,7 +62,7 @@ class QuestionsControllerTest extends TestCase
     {
         $user = $this->makeUser();
         $question = $this->makeQuestion($user);
-        $response = $this->get('/questions/' . $question->id . '/edit');
+        $response = $this->get('/questions/'.$question->id.'/edit');
         $response->assertRedirect('/login');
     }
 
@@ -70,7 +70,7 @@ class QuestionsControllerTest extends TestCase
     {
         $user = $this->makeUser();
         $question = $this->makeQuestion($user, ['title' => 'Show marker title']);
-        $response = $this->get('/questions/' . $question->id);
+        $response = $this->get('/questions/'.$question->id);
         $response->assertStatus(200);
         $response->assertSee('Show marker title');
     }
@@ -120,7 +120,7 @@ class QuestionsControllerTest extends TestCase
     {
         $user = $this->makeUser();
         $question = $this->makeQuestion($user);
-        $response = $this->actingAs($user)->get('/questions/' . $question->id . '/edit');
+        $response = $this->actingAs($user)->get('/questions/'.$question->id.'/edit');
         $response->assertStatus(200);
     }
 
@@ -128,7 +128,7 @@ class QuestionsControllerTest extends TestCase
     {
         $user = $this->makeUser();
         $question = $this->makeQuestion($user);
-        $response = $this->actingAs($user)->put('/questions/' . $question->id, [
+        $response = $this->actingAs($user)->put('/questions/'.$question->id, [
             'title' => 'Updated title here',
             'body' => 'Updated body content',
         ]);
@@ -143,7 +143,7 @@ class QuestionsControllerTest extends TestCase
     {
         $user = $this->makeUser();
         $question = $this->makeQuestion($user);
-        $response = $this->actingAs($user)->delete('/questions/' . $question->id);
+        $response = $this->actingAs($user)->delete('/questions/'.$question->id);
         $response->assertRedirect('/questions');
         $this->assertDatabaseMissing('questions', ['id' => $question->id]);
     }
@@ -183,7 +183,7 @@ class QuestionsControllerTest extends TestCase
         $other = $this->makeUser('bob@example.test');
         $question = $this->makeQuestion($owner);
 
-        $this->actingAs($other)->get('/questions/' . $question->id . '/edit')->assertStatus(403);
+        $this->actingAs($other)->get('/questions/'.$question->id.'/edit')->assertStatus(403);
     }
 
     public function test_other_user_cannot_update_question()
@@ -192,7 +192,7 @@ class QuestionsControllerTest extends TestCase
         $other = $this->makeUser('bob@example.test');
         $question = $this->makeQuestion($owner);
 
-        $this->actingAs($other)->put('/questions/' . $question->id, [
+        $this->actingAs($other)->put('/questions/'.$question->id, [
             'title' => 'Hijacked title here',
             'body' => 'Hijacked body content',
         ])->assertStatus(403);
@@ -210,7 +210,7 @@ class QuestionsControllerTest extends TestCase
         $other = $this->makeUser('bob@example.test');
         $question = $this->makeQuestion($owner);
 
-        $this->actingAs($other)->delete('/questions/' . $question->id)->assertStatus(403);
+        $this->actingAs($other)->delete('/questions/'.$question->id)->assertStatus(403);
 
         $this->assertDatabaseHas('questions', ['id' => $question->id]);
     }
@@ -220,7 +220,7 @@ class QuestionsControllerTest extends TestCase
         $owner = $this->makeUser();
         $question = $this->makeQuestion($owner);
 
-        $this->put('/questions/' . $question->id, [
+        $this->put('/questions/'.$question->id, [
             'title' => 'Guest title here',
             'body' => 'Guest body content',
         ])->assertRedirect('/login');
@@ -236,7 +236,7 @@ class QuestionsControllerTest extends TestCase
         $owner = $this->makeUser();
         $question = $this->makeQuestion($owner);
 
-        $this->delete('/questions/' . $question->id)->assertRedirect('/login');
+        $this->delete('/questions/'.$question->id)->assertRedirect('/login');
 
         $this->assertDatabaseHas('questions', ['id' => $question->id]);
     }
@@ -281,7 +281,7 @@ class QuestionsControllerTest extends TestCase
         $other = $this->makeUser('bob@example.test');
 
         $this->actingAs($other)
-            ->put('/questions/' . $question->id, ['title' => '', 'body' => ''])
+            ->put('/questions/'.$question->id, ['title' => '', 'body' => ''])
             ->assertStatus(403);
     }
 
@@ -341,8 +341,8 @@ class QuestionsControllerTest extends TestCase
         $user = $this->makeUser();
         $question = $this->makeQuestion($user);
 
-        $this->actingAs($user)->from('/questions/' . $question->id . '/edit')
-            ->put('/questions/' . $question->id, [
+        $this->actingAs($user)->from('/questions/'.$question->id.'/edit')
+            ->put('/questions/'.$question->id, [
                 'title' => 'Updated title here',
                 'body' => str_repeat('a', 10001),
             ])->assertSessionHasErrors('body');
@@ -376,7 +376,7 @@ class QuestionsControllerTest extends TestCase
         $question = $this->makeQuestion($user);
 
         $this->actingAs($user)->followingRedirects()
-            ->put('/questions/' . $question->id, [
+            ->put('/questions/'.$question->id, [
                 'title' => 'Updated title here',
                 'body' => 'Updated body content',
             ])
@@ -390,7 +390,7 @@ class QuestionsControllerTest extends TestCase
         $question = $this->makeQuestion($user);
 
         $this->actingAs($user)->followingRedirects()
-            ->delete('/questions/' . $question->id)
+            ->delete('/questions/'.$question->id)
             ->assertSee('Your question has been deleted')
             ->assertDontSee('successfully submitted');
     }

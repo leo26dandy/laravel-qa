@@ -43,12 +43,12 @@ class RegisterPasswordTest extends TestCase
         $hash = strtoupper(sha1($password));
         $this->app->detectEnvironment(fn () => 'production');
         $this->withoutMiddleware(PreventRequestForgery::class);
-        Http::fake(['api.pwnedpasswords.com/*' => Http::response(substr($hash, 5) . ':42')]);
+        Http::fake(['api.pwnedpasswords.com/*' => Http::response(substr($hash, 5).':42')]);
 
         $this->register($password)->assertSessionHasErrors('password');
 
         $this->assertGuest();
-        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/range/' . substr($hash, 0, 5)));
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/range/'.substr($hash, 0, 5)));
     }
 
     public function test_production_accepts_password_when_breach_api_fails(): void

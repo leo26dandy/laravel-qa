@@ -8,7 +8,7 @@ class EnvExampleTest extends TestCase
 {
     private function env(): string
     {
-        return file_get_contents(__DIR__ . '/../../.env.example');
+        return file_get_contents(__DIR__.'/../../.env.example');
     }
 
     public function test_env_example_ships_with_debug_off()
