@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -42,7 +42,7 @@ class RegisterPasswordTest extends TestCase
         $password = 'correct horse battery';
         $hash = strtoupper(sha1($password));
         $this->app->detectEnvironment(fn () => 'production');
-        $this->withoutMiddleware(VerifyCsrfToken::class);
+        $this->withoutMiddleware(PreventRequestForgery::class);
         Http::fake(['api.pwnedpasswords.com/*' => Http::response(substr($hash, 5) . ':42')]);
 
         $this->register($password)->assertSessionHasErrors('password');
@@ -54,7 +54,7 @@ class RegisterPasswordTest extends TestCase
     public function test_production_accepts_password_when_breach_api_fails(): void
     {
         $this->app->detectEnvironment(fn () => 'production');
-        $this->withoutMiddleware(VerifyCsrfToken::class);
+        $this->withoutMiddleware(PreventRequestForgery::class);
         Http::fake(['api.pwnedpasswords.com/*' => Http::response('', 500)]);
 
         $this->register('correct horse battery')->assertSessionHasNoErrors();
