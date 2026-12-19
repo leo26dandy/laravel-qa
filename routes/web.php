@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\QuestionsController;
 
-
 Route::redirect('/', '/questions');
 
 Auth::routes();

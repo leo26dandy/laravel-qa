@@ -14,7 +14,7 @@ class QuestionFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => rtrim(fake()->sentence(8), '.') . '?',
+            'title' => rtrim(fake()->sentence(8), '.').'?',
             'body' => fake()->paragraphs(3, true),
             'user_id' => User::factory(),
         ];
