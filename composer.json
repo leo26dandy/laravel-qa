@@ -1,7 +1,7 @@
 {
     "name": "leo26dandy/laravel-qa",
     "type": "project",
-    "description": "A small Q&A (Stack-Overflow-style) application built with Laravel 11.",
+    "description": "A small Q&A (Stack-Overflow-style) application built with Laravel 12.",
     "keywords": [
         "laravel",
         "q-and-a",
@@ -19,9 +19,9 @@
     "require": {
         "php": "^8.2",
         "guzzlehttp/guzzle": "^7.2",
-        "laravel/framework": "^11.0",
-        "laravel/tinker": "^2.9",
-        "laravel/ui": "^4.5"
+        "laravel/framework": "^12.0",
+        "laravel/tinker": "^2.10.1",
+        "laravel/ui": "^4.6"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.13",
