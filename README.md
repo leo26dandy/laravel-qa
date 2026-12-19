@@ -1,8 +1,8 @@
 # laravel-qa
 
-A small Q&A ("Stack Overflow clone") application built with Laravel. Started as a 2020 tutorial project on Laravel 6 and upgraded in place through every major version to Laravel 12.
+A small Q&A ("Stack Overflow clone") application built with Laravel. Started as a 2020 tutorial project on Laravel 6 and upgraded in place through every major version to Laravel 13.
 
-- **Framework:** Laravel 12
+- **Framework:** Laravel 13
 - **PHP:** 8.3+
 - **Database:** MySQL / MariaDB (SQLite for tests)
 - **Frontend:** Bootstrap 4 (frontend rewrite pending — see [Roadmap](#roadmap))
