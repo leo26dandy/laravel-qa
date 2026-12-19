@@ -26,6 +26,47 @@ class CleanupTest extends TestCase
             ->assertDontSee('<a href="#">Alice Author</a>', false);
     }
 
+    public function test_root_redirects_to_question_list(): void
+    {
+        $this->get('/')->assertRedirect(route('questions.index'));
+    }
+
+    public function test_home_route_is_gone(): void
+    {
+        $this->get('/home')->assertNotFound();
+
+        $user = User::create([
+            'name' => 'Home User',
+            'email' => 'home@example.test',
+            'password' => Hash::make('secret'),
+        ]);
+        $this->actingAs($user)->get('/home')->assertNotFound();
+    }
+
+    public function test_login_redirects_to_question_list(): void
+    {
+        User::create([
+            'name' => 'Login User',
+            'email' => 'login@example.test',
+            'password' => Hash::make('correct-password-123'),
+        ]);
+
+        $this->post('/login', [
+            'email' => 'login@example.test',
+            'password' => 'correct-password-123',
+        ])->assertRedirect('/questions');
+    }
+
+    public function test_register_redirects_to_question_list(): void
+    {
+        $this->post('/register', [
+            'name' => 'New User',
+            'email' => 'new@example.test',
+            'password' => 'a-long-password-123',
+            'password_confirmation' => 'a-long-password-123',
+        ])->assertRedirect('/questions');
+    }
+
     public function test_no_broadcasting_auth_route(): void
     {
         $uris = array_map(fn ($r) => $r->uri(), app('router')->getRoutes()->getRoutes());
