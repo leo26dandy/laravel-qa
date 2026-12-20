@@ -22,7 +22,7 @@ A small Q&A ("Stack Overflow clone") application built with Laravel. Started as 
 - PHP 8.3 or newer
 - Composer 2
 - MySQL 5.7+ or MariaDB 10.3+ (or SQLite for tests only)
-- Node.js 20.19+ and npm (to build the CSS and JS; CI uses Node 24)
+- Node.js `^20.19.0 || >=22.12.0` and npm (to build the CSS and JS; CI uses Node 24)
 
 ## Installation
 
@@ -67,7 +67,7 @@ Visit http://localhost:8000.
 
 ## Running tests
 
-Tests use SQLite in-memory by default — no database setup required:
+Tests use SQLite in-memory by default — no database setup and no frontend build required:
 
 ```bash
 vendor/bin/phpunit --testdox
