@@ -13,7 +13,7 @@ class RegisterPasswordTest extends TestCase
 
     private function register(string $password)
     {
-        return $this->post('/register', [
+        return $this->post(route('register'), [
             'name' => 'New User',
             'email' => 'new@example.test',
             'password' => $password,

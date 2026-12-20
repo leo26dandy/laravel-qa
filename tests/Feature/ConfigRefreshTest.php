@@ -41,14 +41,14 @@ class ConfigRefreshTest extends TestCase
     {
         config(['session.driver' => 'database']);
 
-        $this->get('/login')->assertOk();
+        $this->get(route('login'))->assertOk();
         $this->assertSame(1, DB::table('sessions')->count());
         $this->assertNull(DB::table('sessions')->first()->user_id);
 
         $user = User::factory()->create(['password' => Hash::make('correct-horse-battery')]);
 
         $this->withoutMiddleware(PreventRequestForgery::class)
-            ->post('/login', ['email' => $user->email, 'password' => 'correct-horse-battery'])
+            ->post(route('login'), ['email' => $user->email, 'password' => 'correct-horse-battery'])
             ->assertRedirect();
 
         $this->assertAuthenticatedAs($user);
@@ -77,7 +77,7 @@ class ConfigRefreshTest extends TestCase
         $user = User::factory()->create();
 
         $this->withoutMiddleware(PreventRequestForgery::class)
-            ->post('/password/email', ['email' => $user->email])
+            ->post(route('password.email'), ['email' => $user->email])
             ->assertSessionHasNoErrors();
 
         Notification::assertSentTo($user, ResetPassword::class);

@@ -8,7 +8,7 @@ class SessionCookieTest extends TestCase
 {
     public function test_session_cookie_is_same_site_lax_and_http_only(): void
     {
-        $response = $this->get('/login');
+        $response = $this->get(route('login'));
 
         $cookie = collect($response->headers->getCookies())
             ->first(fn ($c) => $c->getName() === config('session.cookie'));
