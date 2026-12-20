@@ -1,26 +1,20 @@
-@extends('layouts.app')
-
-@section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header text-center">
-                    <div class="d-flex align-items-center">
-                        <h2>Create a Question</h2>
-                        <div class="ml-auto">
-                            <a href="{{ route('questions.index') }}" class="btn btn-outline-secondary">Back to Forum</a>
-                        </div>
+<x-app-layout>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200 text-center">
+                <div class="flex items-center">
+                    <h2 class="text-2xl font-semibold">Create a Question</h2>
+                    <div class="ml-auto">
+                        <a href="{{ route('questions.index') }}" class="inline-block px-3 py-2 border border-gray-400 text-gray-700 rounded hover:bg-gray-100">Back to Forum</a>
                     </div>
                 </div>
+            </div>
 
-                <div class="card-body">
-                    <form action="{{ route('questions.store') }}" method="post">
-                       @include('questions._form', ["buttonText" => "Ask Question"])
-                    </form>
-                </div>
+            <div class="p-6">
+                <form action="{{ route('questions.store') }}" method="post">
+                    @include('questions._form', ["buttonText" => "Ask Question"])
+                </form>
             </div>
         </div>
     </div>
-</div>
-@endsection
+</x-app-layout>

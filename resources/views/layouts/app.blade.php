@@ -29,6 +29,8 @@
 
             <!-- Page Content -->
             <main>
+                @include('layouts._messages')
+
                 {{ $slot }}
             </main>
         </div>
