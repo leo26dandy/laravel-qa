@@ -49,13 +49,13 @@ class QuestionsControllerTest extends TestCase
     public function test_guest_redirected_from_create_form()
     {
         $response = $this->get('/questions/create');
-        $response->assertRedirect('/login');
+        $response->assertRedirect(route('login'));
     }
 
     public function test_guest_redirected_from_store()
     {
         $response = $this->post('/questions', ['title' => 't', 'body' => 'b']);
-        $response->assertRedirect('/login');
+        $response->assertRedirect(route('login'));
     }
 
     public function test_guest_redirected_from_edit_form()
@@ -63,7 +63,7 @@ class QuestionsControllerTest extends TestCase
         $user = $this->makeUser();
         $question = $this->makeQuestion($user);
         $response = $this->get('/questions/'.$question->id.'/edit');
-        $response->assertRedirect('/login');
+        $response->assertRedirect(route('login'));
     }
 
     public function test_guest_can_view_show()
@@ -223,7 +223,7 @@ class QuestionsControllerTest extends TestCase
         $this->put('/questions/'.$question->id, [
             'title' => 'Guest title here',
             'body' => 'Guest body content',
-        ])->assertRedirect('/login');
+        ])->assertRedirect(route('login'));
 
         $this->assertDatabaseHas('questions', [
             'id' => $question->id,
@@ -236,7 +236,7 @@ class QuestionsControllerTest extends TestCase
         $owner = $this->makeUser();
         $question = $this->makeQuestion($owner);
 
-        $this->delete('/questions/'.$question->id)->assertRedirect('/login');
+        $this->delete('/questions/'.$question->id)->assertRedirect(route('login'));
 
         $this->assertDatabaseHas('questions', ['id' => $question->id]);
     }

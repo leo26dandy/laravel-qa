@@ -43,7 +43,7 @@ class RateLimitTest extends TestCase
     public function test_register_is_rate_limited(): void
     {
         for ($i = 1; $i <= 6; $i++) {
-            $response = $this->post('/register', [
+            $response = $this->post(route('register'), [
                 'name' => "Name $i",
                 'email' => "new$i@example.test",
                 'password' => 'password12345',
@@ -54,7 +54,7 @@ class RateLimitTest extends TestCase
                 $response->assertRedirect('/questions');
                 $this->assertAuthenticated();
                 $this->assertDatabaseHas('users', ['email' => "new$i@example.test"]);
-                $this->post('/logout'); // registration logs in; guest middleware would block the next one
+                $this->post(route('logout')); // registration logs in; guest middleware would block the next one
             } else {
                 $response->assertStatus(429);
             }
@@ -70,11 +70,11 @@ class RateLimitTest extends TestCase
         }
 
         for ($i = 1; $i <= 5; $i++) {
-            $this->post('/password/email', ['email' => "reset$i@example.test"])
+            $this->post(route('password.email'), ['email' => "reset$i@example.test"])
                 ->assertStatus(302);
         }
 
-        $this->post('/password/email', ['email' => 'reset6@example.test'])
+        $this->post(route('password.email'), ['email' => 'reset6@example.test'])
             ->assertStatus(429);
     }
 
@@ -84,16 +84,16 @@ class RateLimitTest extends TestCase
         $this->makeUser('reset@example.test');
 
         for ($i = 1; $i <= 5; $i++) {
-            $this->post('/register', [
+            $this->post(route('register'), [
                 'name' => "Name $i",
                 'email' => "new$i@example.test",
                 'password' => 'password12345',
                 'password_confirmation' => 'password12345',
             ])->assertRedirect('/questions');
-            $this->post('/logout');
+            $this->post(route('logout'));
         }
 
-        $this->post('/password/email', ['email' => 'reset@example.test'])
+        $this->post(route('password.email'), ['email' => 'reset@example.test'])
             ->assertStatus(302);
     }
 
@@ -115,12 +115,12 @@ class RateLimitTest extends TestCase
         $this->makeUser('login@example.test');
 
         for ($i = 1; $i <= 5; $i++) {
-            $this->post('/login', ['email' => 'login@example.test', 'password' => 'wrong-password'])
+            $this->post(route('login'), ['email' => 'login@example.test', 'password' => 'wrong-password'])
                 ->assertSessionHasErrors('email');
         }
 
         // A locked-out form post redirects back with an error (429 is for JSON only).
-        $this->post('/login', ['email' => 'login@example.test', 'password' => 'secret'])
+        $this->post(route('login'), ['email' => 'login@example.test', 'password' => 'secret'])
             ->assertSessionHasErrors('email');
         $this->assertGuest();
     }

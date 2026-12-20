@@ -52,7 +52,7 @@ class CleanupTest extends TestCase
             'password' => Hash::make('correct-password-123'),
         ]);
 
-        $this->post('/login', [
+        $this->post(route('login'), [
             'email' => 'login@example.test',
             'password' => 'correct-password-123',
         ])->assertRedirect('/questions');
@@ -60,7 +60,7 @@ class CleanupTest extends TestCase
 
     public function test_register_redirects_to_question_list(): void
     {
-        $this->post('/register', [
+        $this->post(route('register'), [
             'name' => 'New User',
             'email' => 'new@example.test',
             'password' => 'a-long-password-123',

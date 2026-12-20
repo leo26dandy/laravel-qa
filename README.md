@@ -5,12 +5,13 @@ A small Q&A ("Stack Overflow clone") application built with Laravel. Started as 
 - **Framework:** Laravel 13
 - **PHP:** 8.3+
 - **Database:** MySQL / MariaDB (SQLite for tests)
-- **Frontend:** Bootstrap 4 (frontend rewrite pending — see [Roadmap](#roadmap))
+- **Frontend:** Blade + Tailwind CSS 3 + Alpine.js, built with Vite
+- **Auth:** Laravel Breeze (Blade stack)
 - **Tests:** PHPUnit 11
 
 ## Features
 
-- Register / login
+- Register / login / password reset by email
 - List, view, create, edit, delete questions
 - Only the author can edit or delete a question
 - Rate limits on question writes, registration, password-reset email and login
@@ -21,7 +22,7 @@ A small Q&A ("Stack Overflow clone") application built with Laravel. Started as 
 - PHP 8.3 or newer
 - Composer 2
 - MySQL 5.7+ or MariaDB 10.3+ (or SQLite for tests only)
-- Node.js + npm (only needed if rebuilding frontend assets — pre-built assets ship in `public/`; the current Laravel Mix 4 build does not run on Node 22 and is replaced in the planned Vite step)
+- Node.js `^20.19.0 || >=22.12.0` and npm (to build the CSS and JS; CI uses Node 24)
 
 ## Installation
 
@@ -32,7 +33,12 @@ cd laravel-qa
 composer install
 cp .env.example .env
 php artisan key:generate
+
+npm ci
+npm run build
 ```
+
+Run `composer install` before `npm run build`: Tailwind reads Laravel's pagination views from `vendor/`. Built files go to `public/build` (not in git); without them every page fails with "Vite manifest not found". During development, `npm run dev` rebuilds on change.
 
 Edit `.env` and set your database credentials:
 
@@ -61,7 +67,7 @@ Visit http://localhost:8000.
 
 ## Running tests
 
-Tests use SQLite in-memory by default — no database setup required:
+Tests use SQLite in-memory by default — no database setup and no frontend build required:
 
 ```bash
 vendor/bin/phpunit --testdox
@@ -87,12 +93,10 @@ CI runs both.
 | PUT    | `/questions/{question}`         | Update question     | Owner |
 | DELETE | `/questions/{question}`         | Delete question     | Owner |
 
-`/` redirects to `/questions`.
+`/` redirects to `/questions`. Auth pages: `/register`, `/login`, `/forgot-password`, `/reset-password/{token}`; `POST /logout`.
 
 ## Roadmap
 
-- Replace `Auth::routes()` / `laravel/ui` with Laravel Breeze (Blade + Tailwind)
-- Replace Laravel Mix (webpack) with Vite; drop Bootstrap 4 in favor of Tailwind
 - Add Answer, Vote, and Tag models to bring the app closer to a real Stack-Overflow-style forum
 
 ## Contributing
