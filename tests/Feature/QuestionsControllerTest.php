@@ -168,6 +168,7 @@ class QuestionsControllerTest extends TestCase
         $bob = $this->makeUser('bob@example.test');
 
         foreach ([$alice, $bob] as $user) {
+            $this->flushSession(); // each user has their own session
             $this->actingAs($user)->post('/questions', [
                 'title' => 'Shared title',
                 'body' => 'Some body text',
