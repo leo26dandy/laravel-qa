@@ -107,7 +107,8 @@ class RateLimitTest extends TestCase
         }
         $this->store($a, 11)->assertStatus(429);
 
-        $this->store($b, 1)->assertRedirect();
+        $this->flushSession(); // each user has their own session
+        $this->store($b, 1)->assertRedirect('/questions');
     }
 
     public function test_login_locks_out_after_5_failed_attempts(): void
