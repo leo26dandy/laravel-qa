@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo('/questions');
+        // A changed password ends every other session of that user.
+        $middleware->authenticateSessions();
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
