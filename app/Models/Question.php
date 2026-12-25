@@ -20,6 +20,9 @@ class Question extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<Answer, $this>
+     */
     public function answers(): HasMany
     {
         return $this->hasMany(Answer::class);

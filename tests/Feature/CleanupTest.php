@@ -106,10 +106,8 @@ class CleanupTest extends TestCase
                 ->assertDontSee('class="vote"', false)
                 ->assertDontSee('class="view"', false)
                 ->assertDontSee('0 votes', false)
-                ->assertDontSee('0 answers', false)
                 ->assertDontSee('0 views', false)
-                ->assertDontSee('</strong>votes', false)
-                ->assertDontSee('</strong>answers', false);
+                ->assertDontSee('</strong>votes', false);
         }
     }
 

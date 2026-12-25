@@ -12,6 +12,8 @@ class Answer extends Model
 
     protected $fillable = ['body'];
 
+    protected $perPage = 10;
+
     protected $casts = ['question_id' => 'integer', 'user_id' => 'integer'];
 
     public function question(): BelongsTo

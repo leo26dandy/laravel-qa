@@ -24,5 +24,7 @@
 
             </div>
         </div>
+
+        @include('answers._index')
     </div>
 </x-app-layout>

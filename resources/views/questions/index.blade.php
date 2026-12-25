@@ -33,6 +33,7 @@
                         <p class="text-lg my-2">
                             Asked {{ $question->user->name }}
                             at <small class="text-gray-500">{{ $question->created_date }}</small>
+                            <span class="text-base text-gray-500">&middot; {{ $question->answers_count }} {{ Str::plural('answer', $question->answers_count) }}</span>
                         </p>
                         <p>
                             {{ Str::limit($question->body, 250) }}
