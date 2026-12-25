@@ -12,6 +12,12 @@ class CleanupTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rolled back together: both migrations own a best_answer_id column.
+    private const COUNTER_MIGRATIONS = [
+        'database/migrations/2026_12_19_000000_drop_counter_columns_from_questions_table.php',
+        'database/migrations/2026_12_25_000001_add_best_answer_id_to_questions_table.php',
+    ];
+
     public function test_index_author_name_has_no_dead_link(): void
     {
         $user = User::create([
@@ -77,7 +83,7 @@ class CleanupTest extends TestCase
 
     public function test_questions_table_has_no_counter_columns(): void
     {
-        foreach (['answers', 'votes', 'views', 'best_answer_id'] as $column) {
+        foreach (['answers', 'votes', 'views'] as $column) {
             $this->assertFalse(Schema::hasColumn('questions', $column), "$column still exists");
         }
     }
@@ -109,28 +115,25 @@ class CleanupTest extends TestCase
 
     public function test_counter_migration_rolls_back_and_reapplies(): void
     {
-        $this->artisan('migrate:rollback', [
-            '--path' => 'database/migrations/2026_12_19_000000_drop_counter_columns_from_questions_table.php',
-        ])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--path' => self::COUNTER_MIGRATIONS])->assertSuccessful();
         foreach (['answers', 'votes', 'views', 'best_answer_id'] as $column) {
             $this->assertTrue(Schema::hasColumn('questions', $column), "$column missing after rollback");
         }
 
         $this->artisan('migrate')->assertSuccessful();
-        foreach (['answers', 'votes', 'views', 'best_answer_id'] as $column) {
+        foreach (['answers', 'votes', 'views'] as $column) {
             $this->assertFalse(Schema::hasColumn('questions', $column), "$column back after migrate");
         }
     }
 
     public function test_existing_questions_survive_the_counter_column_drop(): void
     {
-        $path = 'database/migrations/2026_12_19_000000_drop_counter_columns_from_questions_table.php';
-        $this->artisan('migrate:rollback', ['--path' => $path])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--path' => self::COUNTER_MIGRATIONS])->assertSuccessful();
 
         $user = User::create(['name' => 'Keeper', 'email' => 'keeper@example.test', 'password' => Hash::make('secret')]);
         $question = $user->questions()->create(['title' => 'Kept title', 'body' => 'Kept body']);
 
-        $this->artisan('migrate', ['--path' => $path])->assertSuccessful();
+        $this->artisan('migrate', ['--path' => self::COUNTER_MIGRATIONS])->assertSuccessful();
 
         $this->assertDatabaseHas('questions', ['id' => $question->id, 'title' => 'Kept title', 'body' => 'Kept body', 'user_id' => $user->id]);
 
