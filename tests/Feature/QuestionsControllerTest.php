@@ -168,6 +168,7 @@ class QuestionsControllerTest extends TestCase
         $bob = $this->makeUser('bob@example.test');
 
         foreach ([$alice, $bob] as $user) {
+            $this->flushSession(); // each user has their own session
             $this->actingAs($user)->post('/questions', [
                 'title' => 'Shared title',
                 'body' => 'Some body text',
@@ -422,5 +423,31 @@ class QuestionsControllerTest extends TestCase
     {
         $this->get('/api/user')->assertStatus(404);
         $this->assertArrayNotHasKey('api', config('auth.guards'));
+    }
+
+    public function test_user_text_is_escaped_on_every_page(): void
+    {
+        $user = $this->makeUser();
+        $user->forceFill(['name' => '<b>name-html</b>'])->save();
+        $question = $user->questions()->create([
+            'title' => '<b>title-html</b>',
+            'body' => '</textarea><b>body-html</b>',
+        ]);
+        $this->actingAs($user);
+
+        $pages = [
+            '/questions' => ['title', 'name', 'body'],
+            "/questions/{$question->id}" => ['title', 'name', 'body'],
+            "/questions/{$question->id}/edit" => ['title', 'body'],
+        ];
+
+        foreach ($pages as $url => $fields) {
+            $response = $this->get($url)->assertOk();
+
+            foreach ($fields as $field) {
+                $response->assertSee("<b>{$field}-html</b>"); // escaped text is there
+                $response->assertDontSee("<b>{$field}-html</b>", false); // raw HTML is not
+            }
+        }
     }
 }

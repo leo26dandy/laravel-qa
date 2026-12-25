@@ -47,6 +47,7 @@ class RegisterPasswordTest extends TestCase
 
         $this->register($password)->assertSessionHasErrors('password');
 
+        $this->assertStringContainsString('data leak', session('errors')->first('password'));
         $this->assertGuest();
         Http::assertSent(fn ($request) => str_ends_with($request->url(), '/range/'.substr($hash, 0, 5)));
     }

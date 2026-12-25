@@ -19,8 +19,8 @@ trait CreatesApplication
         $app->make(Kernel::class)->bootstrap();
 
         // Runs before RefreshDatabase wipes anything: only in-memory sqlite or a *_test database.
-        $connection = $app['config']['database.connections.'.$app['config']['database.default']];
-        $database = (string) $connection['database'];
+        // Ask the connection, not the config: DB_URL overrides the configured name. This does not connect.
+        $database = (string) $app['db']->connection()->getDatabaseName();
 
         if ($database !== ':memory:' && ! str_ends_with($database, '_test')) {
             throw new \RuntimeException("Refusing to run tests against database {$database}");
