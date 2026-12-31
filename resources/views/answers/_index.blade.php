@@ -14,6 +14,16 @@
                 Answered by <strong>{{ $answer->user->name }}</strong>
                 <small>{{ $answer->created_at->diffForHumans() }}</small>
             </p>
+            @can('update', $answer)
+                <div class="mt-2 flex items-center gap-2">
+                    <a href="{{ route('answers.edit', $answer) }}" aria-label="Edit your answer" class="inline-block px-2 py-1 text-sm border border-sky-500 text-sky-600 rounded hover:bg-sky-50">Edit</a>
+                    <form action="{{ route('answers.destroy', $answer) }}" method="post">
+                        @method('DELETE')
+                        @csrf
+                        <button type="submit" aria-label="Delete your answer" class="px-2 py-1 text-sm border border-red-500 text-red-600 rounded hover:bg-red-50" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                </div>
+            @endcan
         </article>
     @endforeach
 
@@ -22,14 +32,7 @@
     <div class="mt-6 pt-4 border-t border-gray-200">
         @auth
             <form action="{{ route('questions.answers.store', $question) }}" method="post">
-                @csrf
-                <label for="answer-body" class="block font-medium text-sm text-gray-700">Your answer</label>
-                <textarea name="body" id="answer-body" rows="6" required
-                    @error('body') aria-invalid="true" aria-describedby="answer-body-error" @enderror
-                    class="mt-1 block w-full rounded-md shadow-sm {{ $errors->has('body') ? 'border-red-500' : 'border-gray-300' }}">{{ old('body') }}</textarea>
-                @error('body')
-                    <p id="answer-body-error" class="mt-1 text-sm text-red-600"><strong>{{ $message }}</strong></p>
-                @enderror
+                @include('answers._field', ['body' => ''])
                 <button type="submit" class="mt-4 px-4 py-2 border border-indigo-500 text-indigo-600 rounded hover:bg-indigo-50">Post answer</button>
             </form>
         @else

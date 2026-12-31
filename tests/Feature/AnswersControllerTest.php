@@ -122,6 +122,7 @@ class AnswersControllerTest extends TestCase
             ->post("/questions/{$question->id}/answers", ['body' => $body])
             ->assertRedirect("/questions/{$question->id}")
             ->assertSessionHasErrors('body');
+        $this->get("/questions/{$question->id}")->assertOk();
 
         $this->assertDatabaseCount('answers', 0);
 
