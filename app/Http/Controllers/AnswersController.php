@@ -23,7 +23,7 @@ class AnswersController extends Controller
         $answer->user()->associate($request->user());
         $answer->save();
 
-        // Answers are listed oldest first, so the new one is on the last page.
+        // Best answer first, then oldest first, so the new one is on the last page.
         $lastPage = (int) ceil($question->answers()->count() / $answer->getPerPage());
 
         return redirect()->route('questions.show', [$question, 'page' => $lastPage])

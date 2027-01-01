@@ -39,7 +39,9 @@ class QuestionsController extends Controller
     public function show(Question $question): View
     {
         $question->loadCount('answers');
-        $answers = $question->answers()->with('user')->oldest()->orderBy('id')->simplePaginate();
+        $answers = $question->answers()->with('user')
+            ->orderByRaw('id = ? desc', [$question->best_answer_id]) // best answer first
+            ->oldest()->orderBy('id')->simplePaginate();
 
         return view('questions.show', compact('question', 'answers'));
     }

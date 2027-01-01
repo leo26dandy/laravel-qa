@@ -7,8 +7,15 @@
         <p class="mt-4 text-gray-500">No answers yet.</p>
     @endif
 
+    @error('answer_id')
+        <p role="alert" class="mt-4 text-sm text-red-600"><strong>{{ $message }}</strong></p>
+    @enderror
+
     @foreach ($answers as $answer)
         <article class="mt-4 pt-4 border-t border-gray-200">
+            @if ($answer->id === $question->best_answer_id)
+                <p class="mb-2"><strong class="inline-block px-2 py-1 text-sm border border-green-600 text-green-700 rounded">Best answer</strong></p>
+            @endif
             <div class="break-words">{!! nl2br(e($answer->body)) !!}</div>
             <p class="mt-2 text-gray-500">
                 Answered by <strong>{{ $answer->user->name }}</strong>
@@ -23,6 +30,19 @@
                         <button type="submit" aria-label="Delete your answer" class="px-2 py-1 text-sm border border-red-500 text-red-600 rounded hover:bg-red-50" onclick="return confirm('Are you sure?')">Delete</button>
                     </form>
                 </div>
+            @endcan
+            @can('update', $question)
+                <form action="{{ route('questions.best-answer.update', $question) }}" method="post" class="mt-2">
+                    @csrf
+                    @if ($answer->id === $question->best_answer_id)
+                        @method('DELETE')
+                        <button type="submit" class="px-2 py-1 text-sm border border-gray-400 text-gray-700 rounded hover:bg-gray-100">Remove best answer mark</button>
+                    @else
+                        @method('PUT')
+                        <input type="hidden" name="answer_id" value="{{ $answer->id }}">
+                        <button type="submit" class="px-2 py-1 text-sm border border-green-600 text-green-700 rounded hover:bg-green-50">Mark as best answer</button>
+                    @endif
+                </form>
             @endcan
         </article>
     @endforeach
