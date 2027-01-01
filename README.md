@@ -13,8 +13,10 @@ A small Q&A ("Stack Overflow clone") application built with Laravel. Started as 
 
 - Register / login / password reset by email
 - List, view, create, edit, delete questions
-- Only the author can edit or delete a question
-- Rate limits on question writes, registration, password-reset email and login
+- Answer questions; edit and delete your own answers
+- The question owner can mark one best answer, which is listed first
+- Only the author can edit or delete a question or an answer
+- Rate limits on question and answer writes, registration, password-reset email and login
 - Passwords of at least 12 characters (checked against known breaches in production)
 
 ## Requirements
@@ -83,21 +85,27 @@ CI runs both.
 
 ## Routes
 
-| Method | URI                             | Action              | Auth |
-|--------|---------------------------------|---------------------|------|
-| GET    | `/questions`                    | List questions      | No   |
-| GET    | `/questions/{question}`         | Show one question   | No   |
-| GET    | `/questions/create`             | New question form   | Yes  |
-| POST   | `/questions`                    | Create question     | Yes  |
-| GET    | `/questions/{question}/edit`    | Edit question form  | Owner |
-| PUT    | `/questions/{question}`         | Update question     | Owner |
-| DELETE | `/questions/{question}`         | Delete question     | Owner |
+| Method | URI                                 | Action                            | Auth           |
+|--------|-------------------------------------|-----------------------------------|----------------|
+| GET    | `/questions`                        | List questions                    | No             |
+| GET    | `/questions/{question}`             | Show one question and its answers | No             |
+| GET    | `/questions/create`                 | New question form                 | Yes            |
+| POST   | `/questions`                        | Create question                   | Yes            |
+| GET    | `/questions/{question}/edit`        | Edit question form                | Question owner |
+| PUT    | `/questions/{question}`             | Update question                   | Question owner |
+| DELETE | `/questions/{question}`             | Delete question                   | Question owner |
+| POST   | `/questions/{question}/answers`     | Post an answer                    | Yes            |
+| PUT    | `/questions/{question}/best-answer` | Mark the best answer              | Question owner |
+| DELETE | `/questions/{question}/best-answer` | Remove the best answer mark       | Question owner |
+| GET    | `/answers/{answer}/edit`            | Edit answer form                  | Answer author  |
+| PUT    | `/answers/{answer}`                 | Update answer                     | Answer author  |
+| DELETE | `/answers/{answer}`                 | Delete answer                     | Answer author  |
 
 `/` redirects to `/questions`. Auth pages: `/register`, `/login`, `/forgot-password`, `/reset-password/{token}`; `POST /logout`.
 
 ## Roadmap
 
-- Add Answer, Vote, and Tag models to bring the app closer to a real Stack-Overflow-style forum
+- Add votes, tags, user profiles and search to bring the app closer to a real Stack-Overflow-style forum
 
 ## Contributing
 
