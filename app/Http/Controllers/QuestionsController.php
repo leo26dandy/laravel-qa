@@ -17,7 +17,7 @@ class QuestionsController extends Controller
 
     public function index(): View
     {
-        $questions = Question::with('user')->latest()->simplePaginate(5);
+        $questions = Question::with('user')->withCount('answers')->latest()->simplePaginate(5);
 
         return view('questions.index', compact('questions'));
     }
@@ -38,7 +38,12 @@ class QuestionsController extends Controller
 
     public function show(Question $question): View
     {
-        return view('questions.show', compact('question'));
+        $question->loadCount('answers');
+        $answers = $question->answers()->with('user')
+            ->orderByRaw('id = ? desc', [$question->best_answer_id]) // best answer first
+            ->oldest()->orderBy('id')->simplePaginate();
+
+        return view('questions.show', compact('question', 'answers'));
     }
 
     public function edit(Question $question): View

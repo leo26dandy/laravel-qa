@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Answer;
 use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,5 +43,14 @@ class FactoryTest extends TestCase
 
         $this->assertSame($user->id, $q->user_id);
         $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_answer_factory_creates_an_answer_with_question_and_author(): void
+    {
+        $answer = Answer::factory()->create();
+
+        $this->assertDatabaseHas('questions', ['id' => $answer->question_id]);
+        $this->assertDatabaseHas('users', ['id' => $answer->user_id]);
+        $this->assertNotSame('', trim($answer->body));
     }
 }
